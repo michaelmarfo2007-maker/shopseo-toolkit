@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShopSEO Toolkit</title>
+<style>body{font:16px system-ui;max-width:760px;margin:48px auto;padding:0 20px;color:#20352c}textarea{width:100%;min-height:220px;box-sizing:border-box}button{padding:12px 24px;background:#215b43;color:white;border:0;border-radius:6px}pre{white-space:pre-wrap;background:#eef5f0;padding:20px}</style>
+<h1>ShopSEO Toolkit</h1><p>Free local HTML audit. Paste your page source below. No upload or API key required.</p><label for="source">HTML source</label><textarea id="source"></textarea><p><button id="audit">Run audit</button></p><pre id="result" aria-live="polite"></pre>
+<script>
+document.getElementById('audit').onclick=()=>{
+const doc=new DOMParser().parseFromString(document.getElementById('source').value,'text/html');
+const blocks=[...doc.querySelectorAll('script[type="application/ld+json"]')];
+let invalid=0,products=0;
+function count(x){if(Array.isArray(x)){x.forEach(count);return}if(x&&typeof x==='object'){if([x['@type']].flat().includes('Product'))products++;Object.values(x).forEach(count)}}
+for(const b of blocks){try{count(JSON.parse(b.textContent))}catch{invalid++}}
+const report={title:doc.title||null,description:doc.querySelector('meta[name="description"]')?.content||null,h1:doc.querySelectorAll('h1').length,images:doc.images.length,missingAlt:doc.querySelectorAll('img:not([alt])').length,canonical:doc.querySelector('link[rel="canonical"]')?.getAttribute('href')||null,jsonLdBlocks:blocks.length,invalidJsonLd:invalid,productNodes:products};
+document.getElementById('result').textContent=JSON.stringify(report,null,2);
+};
+</script><p>Static HTML checks only; not a full search engine or schema validator.</p></html>
