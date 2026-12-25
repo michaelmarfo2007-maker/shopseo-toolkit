@@ -1,0 +1,1 @@
+# shopseo-toolkit
